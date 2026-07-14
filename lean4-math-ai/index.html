@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lean 4 与数学 AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#fdfae7;--ink:#111111;--muted:#687080;--blue:#1e2bfa;--pale:#e8ebff;--line:#dcddeb;--paper:#fffef6;--red:#ef6548}
+    *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:var(--ink);font-family:Inter,"Noto Sans SC",sans-serif}
+    .deck{width:100%;height:100%;position:relative}.slide{display:none;width:100%;height:100%;background:var(--bg);padding:4.5vh 6.2vw 5.2vh;position:relative;overflow:hidden}.slide.active{display:flex;flex-direction:column}.slide:before{content:"";position:absolute;width:42vw;height:42vw;right:-20vw;top:-24vw;border-radius:50%;background:var(--pale);opacity:.72}.slide:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;right:5.8vw;top:4.8vh;background:var(--blue);box-shadow:14px 0 var(--blue),28px 0 var(--blue),0 14px var(--blue),14px 14px var(--blue),28px 14px var(--blue),0 28px var(--blue),14px 28px var(--blue),28px 28px var(--blue);opacity:.55}
+    .top{height:7vh;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:1.8vh;position:relative;z-index:2}.section,.tag,.src{font:500 .78vw "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}.section{color:var(--blue)}.tag{border:1px solid var(--blue);padding:.35em .7em;color:var(--blue);background:rgba(255,255,255,.5)}
+    h1,h2,h3,p{margin:0}h1{font:600 clamp(52px,5.2vw,94px) "Space Grotesk","Noto Sans SC",sans-serif;letter-spacing:-.06em;line-height:1.03}h2{font:600 clamp(33px,3.15vw,56px) "Space Grotesk","Noto Sans SC",sans-serif;letter-spacing:-.05em;line-height:1.12;max-width:82%}h3{font:600 clamp(18px,1.4vw,26px) "Space Grotesk","Noto Sans SC",sans-serif;letter-spacing:-.03em}.lead{font-size:clamp(18px,1.42vw,26px);line-height:1.65;color:#404757}.body{font-size:clamp(15px,1.1vw,19px);line-height:1.65;color:#454b58}.muted{color:var(--muted)}.blue{color:var(--blue)}.mono{font-family:"JetBrains Mono",monospace}.foot{position:absolute;left:6.2vw;right:6.2vw;bottom:2.1vh;display:flex;justify-content:space-between;gap:20px;color:#73798a;z-index:4}.src{font-size:.62vw;letter-spacing:.01em;text-transform:none;max-width:77%}.num{font:500 .78vw "JetBrains Mono",monospace;color:var(--blue)}
+    .cover{justify-content:center;padding-bottom:12vh}.cover:before{width:68vw;height:68vw;right:-18vw;top:-33vw;background:var(--pale)}.cover .kicker{font:500 .9vw "JetBrains Mono",monospace;color:var(--blue);letter-spacing:.16em;margin-bottom:3vh}.cover h1{max-width:850px}.cover .subtitle{margin-top:3vh;max-width:780px;font-size:1.3vw;line-height:1.7;color:#4b5260}.cover .meta{position:absolute;bottom:8.5vh;font-size:.95vw;color:#656c7b}.accent{width:72px;height:6px;background:var(--blue);margin-bottom:3vh}
+    .content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}.content.tight{justify-content:flex-start;padding-top:4vh}.two{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.7vw;align-items:stretch}.card{background:rgba(255,255,255,.65);border:1px solid var(--line);padding:2vh 1.5vw;position:relative}.card:before{content:"";position:absolute;top:0;left:0;width:100%;height:4px;background:var(--blue)}.card .big{font:600 3.6vw "Space Grotesk",sans-serif;letter-spacing:-.07em;color:var(--blue);margin-bottom:1vh}.card p{margin-top:.7vh}.quote{font:500 2.1vw "Space Grotesk","Noto Sans SC",sans-serif;line-height:1.35;letter-spacing:-.045em;border-left:7px solid var(--blue);padding-left:1.7vw}.image{height:32vh;overflow:hidden;background:#e7e8ef;border:1px solid var(--line)}.image img{width:100%;height:100%;object-fit:cover;display:block}.image.contain img{object-fit:contain}.caption{font-size:.78vw;line-height:1.4;color:var(--muted);margin-top:.7vh}
+    .leg{padding:2.5vh 2vw;background:rgba(255,255,255,.66);border-top:5px solid var(--blue)}.leg.other{border-top-color:var(--red)}.leg .label{font:500 .76vw "JetBrains Mono",monospace;color:var(--blue);letter-spacing:.1em}.leg.other .label{color:var(--red)}.leg ul,.plain{padding-left:1.2em;margin:1.3vh 0 0}.leg li,.plain li{font-size:1.05vw;line-height:1.7;color:#464d5b;margin:.45vh 0}.table{display:grid;grid-template-columns:1.15fr 1fr 1fr;border-top:2px solid var(--blue);margin-top:2vh}.table>*{padding:1.2vh 1.2vw;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:1vw;line-height:1.45;background:rgba(255,255,255,.5)}.table .head{font-weight:600;background:var(--pale);color:var(--blue)}
+    .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1vw;margin-top:3vh;position:relative}.timeline:before{content:"";position:absolute;left:2%;right:2%;top:35px;height:2px;background:var(--blue)}.event{position:relative;padding-top:52px}.event:before{content:"";position:absolute;top:26px;left:0;width:18px;height:18px;background:var(--bg);border:5px solid var(--blue);border-radius:50%}.event .year{font:500 .82vw "JetBrains Mono",monospace;color:var(--blue)}.event h3{font-size:1.15vw;margin:.7vh 0}.event p{font-size:.88vw;line-height:1.55;color:#565d6c}.code{white-space:pre-wrap;background:#151820;color:#e8ebff;border-radius:3px;padding:2.1vh 2vw;font:400 1.04vw/1.65 "JetBrains Mono",monospace;box-shadow:12px 12px 0 rgba(30,43,250,.16)}.code .cyan{color:#8ae0ff}.code .yellow{color:#ffe970}.code .gray{color:#9299aa}
+    .kernel{display:grid;grid-template-columns:1.1fr .85fr 1.1fr;gap:1vw;align-items:center;margin-top:3vh}.kernel div{border:1px solid var(--line);padding:2.5vh 1.5vw;text-align:center;background:#fffef8}.kernel .middle{background:var(--blue);color:#fff;border-color:var(--blue);transform:scale(1.08)}.arrow{color:var(--blue);font-size:2vw;text-align:center}.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;margin-top:3vh}.route{border-left:6px solid var(--blue);padding:1vh 1.3vw;background:rgba(255,255,255,.55)}.route:nth-child(2){border-color:#5966d6}.route:nth-child(3){border-color:#9ba5e9}.route .n{font:500 .72vw "JetBrains Mono",monospace;color:var(--blue)}.route p{font-size:.98vw;line-height:1.55;margin-top:.9vh;color:#515867}.placeholder{height:30vh;margin-top:3vh;border:2px dashed #aab1c7;background:rgba(255,255,255,.42);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#747b8d}.placeholder strong{font-size:1.6vw;color:#4e5667}.takeaway{font:600 2.55vw/1.3 "Space Grotesk","Noto Sans SC",sans-serif;letter-spacing:-.05em;max-width:900px}.source-list{margin-top:2vh;columns:2;column-gap:3vw}.source-list li{font-size:.84vw;line-height:1.5;color:#515867;margin-bottom:.7vh;break-inside:avoid}
+    .controls{position:fixed;right:4vw;bottom:2vh;z-index:10;display:flex;gap:8px}.controls button{width:38px;height:38px;border:1px solid var(--blue);background:var(--bg);color:var(--blue);font-size:22px;cursor:pointer}.progress{position:fixed;bottom:0;left:0;height:4px;background:var(--blue);z-index:12;transition:width .25s}.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:1.4vh;color:#81889a;font:.65vw "JetBrains Mono",monospace;z-index:10}
+    @media(max-width:900px){.slide{padding:4vh 7vw}.section,.tag{font-size:10px}.src{font-size:8px}.cover .subtitle{font-size:16px}.cover .meta{font-size:12px}.body,.leg li,.plain li{font-size:14px}.three,.routes{gap:10px}.card{padding:15px}.card .big{font-size:36px}.timeline{gap:8px}.event h3{font-size:13px}.event p{font-size:11px}.code{font-size:11px}.table>*{font-size:11px}.foot{left:7vw;right:7vw}.hint{font-size:9px}}
+  </style>
+</head>
+<body><main class="deck">
+  <section class="slide cover active">
+    <div class="accent"></div><div class="kicker">松鼠会 · 内部学习交流 · 2026.07</div>
+    <h1>Lean 4 与<br><span class="blue">数学 AI</span></h1>
+    <p class="subtitle">从可验证的数学推理，到可信的 AI 代码生成</p><p class="meta">一份关于形式化语言、证明智能体与软件验证的学习报告</p>
+    <div class="foot"><span class="src">基于《Lean4 的前世今生：一把解锁 LLM 深层推理能力的钥匙》整理</span><span class="num">01 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">01 / AI for Math</span><span class="tag">为什么现在</span></div>
+    <div class="content two"><div><div class="accent"></div><h2>资本正在押注的，不只是“会做题”的模型</h2><p class="lead" style="margin-top:2vh">Axiom Math 在 2025 年以 <b class="blue">$64M 种子轮 / $300M 估值</b>亮相；2026 年又宣布 $200M Series A。</p><p class="body" style="margin-top:2vh">它的愿景是让 AI 给出可机器校验的数学证明，并将这套能力延伸到金融、芯片与关键软件。</p></div><div><div class="image"><img src="../lean4-survey/images/Axiom团队合影.jpeg" alt="Axiom 团队"></div><p class="caption">Axiom 团队照片（原文配图）</p></div></div>
+    <div class="foot"><span class="src">来源：Axiom Math 融资报道（2025–2026）；原文图片</span><span class="num">02 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">02 / 两条腿</span><span class="tag">互补而非替代</span></div>
+    <div class="content"><h2>数学 AI 需要“发散的直觉”与“收敛的验证”</h2><div class="two" style="margin-top:3vh"><div class="leg"><div class="label">NATURAL LANGUAGE REASONING</div><h3 style="margin-top:1vh">自然语言推理</h3><ul><li>代表：DeepSeek-Math、通用推理模型</li><li>擅长：读题、类比、构思路线、解释</li><li>代价：链条很长时，难以排除隐蔽错误</li></ul></div><div class="leg other"><div class="label">FORMAL REASONING</div><h3 style="margin-top:1vh">形式化推理</h3><ul><li>代表：Lean Prover、AlphaProof、Seed-Prover</li><li>擅长：精确状态、组合搜索、内核验真</li><li>代价：形式化成本高，搜索空间巨大</li></ul></div></div><p class="quote" style="margin-top:3vh">理想闭环：模型提出猜想与中间引理；Lean 给出无歧义的通过或失败反馈。</p></div>
+    <div class="foot"><span class="src">相关基准：MATH、AIME、miniF2F、PutnamBench</span><span class="num">03 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">03 / Lean 4</span><span class="tag">从语言到生态</span></div>
+    <div class="content"><h2>Lean 的目标：把交互式证明、自动化与元编程放在同一门语言中</h2><div class="timeline"><div class="event"><div class="year">1956</div><h3>Logic Theorist</h3><p>自动定理证明的早期起点</p></div><div class="event"><div class="year">2013</div><h3>Lean 项目启动</h3><p>Leonardo de Moura 在微软研究院发起</p></div><div class="event"><div class="year">2017</div><h3>Lean 3</h3><p>元编程能力与 Mathlib 生态生长</p></div><div class="event"><div class="year">2021</div><h3>Lean 4</h3><p>以 Lean 重写 Lean；面向工程化</p></div><div class="event"><div class="year">现在</div><h3>AI 的验证环境</h3><p>证明搜索、数据合成与 Agent 协同</p></div></div><div class="two" style="margin-top:4vh"><div class="image"><img src="../lean4-survey/images/LeonardodeMoura.jpg" alt="Leonardo de Moura"></div><div><p class="lead">Lean 4 既是证明助手，也是可编译、可扩展的函数式编程语言。</p><p class="body" style="margin-top:2vh">最重要的工程选择不是“自动化有多聪明”，而是最后的结论是否能被一个很小的内核复核。</p></div></div></div>
+    <div class="foot"><span class="src">来源：Lean 项目与 Mathlib 历史；原文图片</span><span class="num">04 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">04 / 一个核心转变</span><span class="tag">Curry–Howard</span></div>
+    <div class="content"><h2>在 Lean 中：命题可以是类型，证明可以是程序</h2><div class="kernel"><div><h3>命题</h3><p class="body">“对任意 n，n + 0 = n”</p></div><div class="middle"><h3>类型</h3><p style="margin-top:1vh;font-size:1.05vw;line-height:1.5">一个需要被构造的规范</p></div><div><h3>证明对象</h3><p class="body">满足该类型的程序值</p></div></div><div class="three" style="margin-top:4vh"><div class="card"><div class="big">01</div><h3>表达</h3><p class="body">命题不只是注释，而是程序签名的一部分。</p></div><div class="card"><div class="big">02</div><h3>构造</h3><p class="body">证明不是一句“显然”，而是可检查的对象。</p></div><div class="card"><div class="big">03</div><h3>验收</h3><p class="body">编译通过，意味着内核已检查该证明。</p></div></div></div>
+    <div class="foot"><span class="src">注：这并非只有 Lean 能做；Coq、Agda 等依赖类型语言也具备相近能力。</span><span class="num">05 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">05 / 读一段证明</span><span class="tag">最小示例</span></div>
+    <div class="content two"><div><h2>“n + 0 = n”不是测试很多 n，而是覆盖任意 n</h2><p class="lead" style="margin-top:2vh">归纳法把无限个输入，压缩为基础情况与归纳步骤。</p><ul class="plain"><li><b>输入：</b>任意自然数 <span class="mono">n</span></li><li><b>要求：</b>构造 <span class="mono">n + 0 = n</span> 的证明</li><li><b>输出：</b>一个由 Lean 内核校验的证明对象</li></ul></div><pre class="code"><span class="yellow">theorem</span> add_zero (n : Nat) : n + 0 = n := <span class="cyan">by</span>
+  induction n with
+  | zero =&gt; rfl
+  | succ n ih =&gt; simp [ih]</pre></div>
+    <div class="foot"><span class="src">示例来自任务说明；可在 Lean 4 环境中检查</span><span class="num">06 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">06 / 信任边界</span><span class="tag">small kernel</span></div>
+    <div class="content two"><div><div class="accent"></div><h2>AI 可以大胆猜；最终只由小内核决定“算不算证明”</h2><p class="lead" style="margin-top:2vh">自动化策略、检索器、LLM，甚至人类写的 tactic 都不需要进入信任根。</p><p class="body" style="margin-top:2vh">它们只负责产生候选证明。Lean kernel 只接受类型正确、满足逻辑规则的证明对象。</p><p class="quote" style="margin-top:3vh;font-size:1.55vw">这把“会不会胡说”从生成模型的问题，变成了可重复运行的验证问题。</p></div><div class="image contain"><img src="../lean4-survey/images/为什么主流编程语言无法证明数学定理.png" alt="Python 与 Lean 对比"></div></div>
+    <div class="foot"><span class="src">原文配图：为什么主流编程语言无法证明数学定理</span><span class="num">07 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">07 / LLM × Lean</span><span class="tag">2020–2022</span></div>
+    <div class="content"><h2>最早的结合，已经展示了“语言模型 + 严格验证器”的可行性</h2><div class="three" style="margin-top:4vh"><div class="card"><div class="big">2020</div><h3>GPT-f</h3><p class="body">Polu 与 Sutskever 探索用生成语言模型做自动定理证明。</p></div><div class="card"><div class="big">2021</div><h3>miniF2F</h3><p class="body">把奥赛级题目连通自然语言与 Lean / Metamath 等系统。</p></div><div class="card"><div class="big">2022</div><h3>经验信号</h3><p class="body">形式语言提供了可验证目标与高质量训练反馈。</p></div></div><div class="two" style="margin-top:4vh"><div><p class="quote">模型不再只生成“像证明的文本”，而要生成能被系统接受的下一步。</p></div><div class="image"><img src="../lean4-survey/images/gptf.png" alt="GPT-f 相关图片"></div></div></div>
+    <div class="foot"><span class="src">Polu &amp; Sutskever, Generative Language Modeling for Automated Theorem Proving (2020)；miniF2F (2021)</span><span class="num">08 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">08 / 规模化</span><span class="tag">2023–2024</span></div>
+    <div class="content"><h2>检索、合成数据与强化学习，让证明从“生成一次”走向“搜索—验证循环”</h2><div class="timeline"><div class="event"><div class="year">2023</div><h3>LeanDojo</h3><p>把库检索带进证明生成</p></div><div class="event"><div class="year">2023</div><h3>Llemma</h3><p>面向数学的开放语言模型</p></div><div class="event"><div class="year">2024</div><h3>DeepSeek-Prover</h3><p>大规模合成数据驱动形式化证明</p></div><div class="event"><div class="year">2024.07</div><h3>AlphaProof</h3><p>Lean 形式语言上的自训练系统</p></div><div class="event"><div class="year">2025+</div><h3>Prover Agents</h3><p>多轮工具调用成为主流形态</p></div></div><p class="lead" style="margin-top:5vh">关键不是把模型“训练成一本定理库”，而是让它在每一步都收到可执行、零歧义的反馈。</p></div>
+    <div class="foot"><span class="src">LeanDojo (NeurIPS 2023)；Llemma (2023)；DeepSeek-Prover (2024)</span><span class="num">09 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">09 / 里程碑</span><span class="tag">AlphaProof</span></div>
+    <div class="content two"><div><div class="accent"></div><h2>形式化推理首次在 IMO 赛场达到奖牌级表现</h2><p class="lead" style="margin-top:2vh">2024 年，AlphaProof 与 AlphaGeometry 2 在 IMO 六题中解决四题，取得 28 分，达到银牌分数线。</p><p class="body" style="margin-top:2vh">意义不只是“答对几题”：AlphaProof 在 Lean 中训练并输出可验证证明，使搜索的每次成功都能沉淀为可复核的对象。</p></div><div><div class="image"><img src="../lean4-survey/images/AlphaProof团队.jpg" alt="AlphaProof 团队"></div><p class="caption">AlphaProof 团队（原文配图）</p></div></div>
+    <div class="foot"><span class="src">来源：Google DeepMind, AI achieves silver-medal standard solving IMO problems (2024)</span><span class="num">10 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">10 / Agent 时代</span><span class="tag">证明成为交互</span></div>
+    <div class="content"><h2>证明不再是一段一次性输出，而是一个持续交互的工程过程</h2><div class="kernel"><div><h3>提出策略</h3><p class="body">自然语言读题、拆解目标、猜测引理</p></div><div class="middle"><h3>Lean 反馈</h3><p style="margin-top:1vh;font-size:1.05vw;line-height:1.5">错误、目标状态、可用定理、编译结果</p></div><div><h3>修正与并行</h3><p class="body">检索 Mathlib、调用工具、分支搜索、回滚</p></div></div><div class="two" style="margin-top:4vh"><div class="image contain"><img src="../lean4-survey/images/WholeProofGenerationVSAgenticProof.png" alt="一次生成与 Agentic proof 对比"></div><div><h3>Agent 的真正价值</h3><ul class="plain"><li>把失败变成下一轮的精确输入</li><li>将长证明拆为可验证的局部目标</li><li>允许多条路线并行探索与竞争</li></ul></div></div></div>
+    <div class="foot"><span class="src">原文配图：Whole Proof Generation vs. Agentic Proof</span><span class="num">11 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">11 / 案例</span><span class="tag">Erdős #728</span></div>
+    <div class="content two"><div><h2>历史问题的案例，显示“提出—形式化—校验”的闭环正在成型</h2><p class="lead" style="margin-top:2vh">2026 年论文记录了 Erdős Problem #728 的解法：GPT-5.2 Pro 给出非形式化思路，Aristotle 完成 Lean 形式化与验证。</p><p class="body" style="margin-top:2vh">论文将其描述为首个由 AI 系统自主完整解决、并用 Lean 验证的 Erdős 问题。它更像一个值得审慎观察的能力信号，而不是“数学已被自动化”的终点。</p></div><div class="image contain"><img src="../lean4-survey/images/Aristotle.png" alt="Aristotle"></div></div>
+    <div class="foot"><span class="src">来源：Resolution of Erdős Problem #728: a writeup of Aristotle’s Lean proof, arXiv:2601.07421</span><span class="num">12 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">12 / 工程分化</span><span class="tag">三条路线</span></div>
+    <div class="content"><h2>“证明能力”正在沿不同工程路径产品化</h2><div class="routes"><div class="route"><div class="n">ROUTE 01</div><h3>Whole-proof generation</h3><p>一次性生成完整证明；评估清晰，但对长链条非常脆弱。</p></div><div class="route"><div class="n">ROUTE 02</div><h3>通用 Agent harness</h3><p>用通用模型配合 CLI、Skill、MCP 与 Lean 环境，强调可组合工具链。</p></div><div class="route"><div class="n">ROUTE 03</div><h3>专用 prover pipeline</h3><p>训练垂直模型，结合检索、强化学习、并行搜索与特化工具。</p></div></div><p class="quote" style="margin-top:5vh">共同约束不变：无论“脑子”多聪明，最终产物仍必须通过验证器。</p></div>
+    <div class="foot"><span class="src">示例：Seed-Prover、Goedel-Architect、通用 Coding Agent + Lean 工具链</span><span class="num">13 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">13 / 内部实验</span><span class="tag">待补充</span></div>
+    <div class="content"><h2>把我们的任务与数据放进这个闭环</h2><div class="placeholder"><strong>内部实验内容待补充</strong><span style="margin-top:1vh;font-size:1vw">可放：任务定义 · 成功率 · 失败类型 · 工具链 · 人工介入点</span></div><p class="body" style="margin-top:3vh">建议围绕“模型如何从失败反馈中恢复”和“哪些验证成本最值得投入”记录实验，而不仅统计单次 pass rate。</p></div>
+    <div class="foot"><span class="src">预留页：等待内部实验材料</span><span class="num">14 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">14 / 价值外溢</span><span class="tag">数学 → 代码</span></div>
+    <div class="content two"><div><div class="accent"></div><h2>一旦“命题即类型”，数学证明的能力就能外溢到代码规格</h2><p class="lead" style="margin-top:2vh">从“这个函数在样例上工作”转向“在前提成立时，它对所有输入满足规格”。</p><p class="body" style="margin-top:2vh">关键不是把每一行生产代码都改写为 Lean，而是优先形式化高风险、边界清晰、可抽象的核心属性：访问控制、协议、安全边界、关键算法。</p></div><div><div class="image contain"><img src="../lean4-survey/images/测试vs逻辑证明.png" alt="测试与逻辑证明对比"></div><p class="caption">测试通过率与逻辑证明成功率之间，仍有显著鸿沟（原文配图）</p></div></div>
+    <div class="foot"><span class="src">相关研究：Verina / CLEVER 等可验证代码生成基准</span><span class="num">15 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">15 / 证明 + 测试</span><span class="tag">不是替换关系</span></div>
+    <div class="content"><h2>形式化验证提供全称保证；测试仍负责现实世界的盲点</h2><div class="table"><div class="head">问题</div><div class="head">传统测试</div><div class="head">Lean 形式化验证</div><div>覆盖范围</div><div>检查选定样例与场景</div><div>推导所有满足前提的情况</div><div>最强贡献</div><div>发现实现、集成、环境问题</div><div>证明某类 bug 在规格下不可能发生</div><div>主要风险</div><div>漏掉未测试输入与路径</div><div>规格写错、模型与生产实现漂移</div><div>工程结论</div><div>不可或缺</div><div>在关键性质上提供更强保证</div></div><p class="quote" style="margin-top:4vh">正确的组合是“证明 + 测试 + 审计”，不是让其中一个消失。</p></div>
+    <div class="foot"><span class="src">对已正确形式化的性质，证明给出测试无法提供的全称保证；规格本身仍需要工程验证。</span><span class="num">16 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">16 / 生产案例</span><span class="tag">AWS Cedar</span></div>
+    <div class="content two"><div><h2>可信代码不是远景：Cedar 展示了“可执行模型 + 证明 + 差分测试”</h2><p class="lead" style="margin-top:2vh">AWS 的 Cedar 授权策略语言团队用 Lean 构建可执行模型，证明关键正确性与安全属性，并通过 differential testing 检查生产实现与模型一致。</p><p class="body" style="margin-top:2vh">这个案例特别重要，因为它避免了一个误解：形式化方法并不排斥测试；它让测试服务于“模型和真实系统是否一致”这一更清晰的问题。</p></div><div class="three" style="grid-template-columns:1fr;margin:0"><div class="card"><div class="big">1</div><h3>形式化模型</h3><p class="body">先定义政策语义与安全性质。</p></div><div class="card"><div class="big">2</div><h3>Lean 证明</h3><p class="body">证明模型中关键性质。</p></div><div class="card"><div class="big">3</div><h3>差分测试</h3><p class="body">确认生产实现没有偏离模型。</p></div></div></div>
+    <div class="foot"><span class="src">来源：Lean Language, “Lean Powers Secure Software at AWS: Cedar’s Journey with Verified Development”</span><span class="num">17 / 18</span></div>
+  </section>
+  <section class="slide">
+    <div class="top"><span class="section">17 / takeaways</span><span class="tag">结语</span></div>
+    <div class="content"><div class="accent"></div><p class="takeaway">当 AI 能大量生成推理与代码时，<span class="blue">可验证的规格与机器验真</span>，可能从昂贵的奢侈品变成基础设施。</p><div class="three" style="margin-top:4vh"><div class="card"><h3>对数学 AI</h3><p class="body">自然语言负责发散；形式化系统负责收敛与记忆。</p></div><div class="card"><h3>对 Agent</h3><p class="body">能力来自持续的“提案—反馈—修正”，而非单次生成。</p></div><div class="card"><h3>对软件工程</h3><p class="body">优先在高价值边界建立“可证明”的安全栅栏。</p></div></div><h3 style="margin-top:4vh">参考资料</h3><ol class="source-list"><li>Lean 4 Survey（本报告基础材料）</li><li>Google DeepMind, AlphaProof / AlphaGeometry 2（2024）</li><li>Polu &amp; Sutskever, GPT-f（2020）；LeanDojo（2023）；DeepSeek-Prover（2024）</li><li>Resolution of Erdős Problem #728, arXiv:2601.07421（2026）</li><li>Lean Language, AWS Cedar case study</li></ol></div>
+    <div class="foot"><span class="src">谢谢。欢迎讨论：哪些问题值得先被形式化？</span><span class="num">18 / 18</span></div>
+  </section>
+</main><div class="controls"><button id="prev" aria-label="上一页">‹</button><button id="next" aria-label="下一页">›</button></div><div class="hint">← → / Space 切换</div><div class="progress" id="progress"></div>
+<script>const slides=[...document.querySelectorAll('.slide')];let i=0;const show=n=>{i=Math.max(0,Math.min(n,slides.length-1));slides.forEach((s,k)=>s.classList.toggle('active',k===i));document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';document.title=`Lean 4 与数学 AI · ${i+1}/${slides.length}`};document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();show(i+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1)});show(0)</script>
+</body></html>
